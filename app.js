@@ -10,6 +10,7 @@ const firebaseConfig = {
 };
 firebase.initializeApp(firebaseConfig);
 const db = firebase.database();
+const auth = typeof firebase.auth === "function" ? firebase.auth() : null;
 
 /* 가족 (이름·애칭만) */
 const MEMBERS = [
@@ -31,6 +32,9 @@ function roomById(id) { return ROOMS.find((r) => r.id === normRoom(id)) || null;
 
 const PIN_SALT = "ofs-2026-family:";
 const PIN_HASH = "aa5cbb473ced295ba4835b53968b12c9c8bb72864e543aa3345ef1256ca10e77";
+/* Firebase 인증용 가족 공용 계정: PIN에서 유도한 비밀번호로만 로그인한다 */
+const AUTH_SALT = "ofs-2026-auth:";
+const AUTH_EMAIL = "family@oh-family-office.local";
 const LS_PASS = "ofo.pass";
 const LS_ME = "ofo.me";
 const LS_AS = "ofo.as";
@@ -39,7 +43,7 @@ const state = {
   me: localStorage.getItem(LS_ME) || null,
   /* 말하는 사람: "me"(가족 본인) 또는 "pickle"(내 비서) */
   as: localStorage.getItem(LS_AS) === "pickle" ? "pickle" : "me",
-  office: {}, messages: [], todos: {}, pickles: {}, tab: "desk", pin: ""
+  office: {}, messages: [], todos: {}, pickles: {}, tab: "desk", pin: "", entering: false
 };
 
 const $ = (s) => document.querySelector(s);
@@ -147,10 +151,23 @@ function paintPin() {
   for (let i = 0; i < dots.length; i++) dots[i].classList.toggle("on", i < state.pin.length);
 }
 async function submitPin() {
-  if (state.pin.length < 4) return;
+  if (state.pin.length < 4 || state.entering) return;
   if ((await sha256(PIN_SALT + state.pin)) === PIN_HASH) {
+    state.entering = true;
+    $("#pin-msg").textContent = "";
+    try {
+      if (!auth) throw new Error("auth-unavailable");
+      await auth.signInWithEmailAndPassword(AUTH_EMAIL, await sha256(AUTH_SALT + state.pin));
+    } catch (err) {
+      console.warn("[인증] 실패", err && err.code);
+      $("#pin-msg").textContent = "인증에 실패했어요. 다시 시도해 주세요";
+      state.pin = ""; paintPin();
+      state.entering = false;
+      return;
+    }
     localStorage.setItem(LS_PASS, PIN_HASH);
     state.pin = ""; paintPin();
+    state.entering = false;
     enterApp();
   } else {
     $("#pin-msg").textContent = "PIN이 맞지 않아요";
@@ -188,7 +205,11 @@ function enterApp() {
   renderRooms(); renderSeat();
   if (!state.me) openWhoSheet();
 }
-$("#lock-btn").addEventListener("click", () => { localStorage.removeItem(LS_PASS); location.reload(); });
+$("#lock-btn").addEventListener("click", () => {
+  localStorage.removeItem(LS_PASS);
+  if (!auth) { location.reload(); return; }
+  auth.signOut().catch(() => {}).then(() => location.reload());
+});
 
 /* ── 실시간 ───────────────────────────── */
 function startRealtime() {
@@ -481,5 +502,21 @@ function toast(msg) {
 
 (function boot() {
   paintPin();
-  if (localStorage.getItem(LS_PASS) === PIN_HASH) enterApp();
+  if (!auth) {
+    /* 인증 모듈을 못 불러오면 PIN만으로는 들어갈 수 없다 */
+    $("#pin-msg").textContent = "연결을 확인한 뒤 새로고침해 주세요";
+    return;
+  }
+  let booted = false;
+  auth.onAuthStateChanged((user) => {
+    if (booted) return;
+    booted = true;
+    if (user && localStorage.getItem(LS_PASS) === PIN_HASH) {
+      enterApp();
+    } else {
+      /* 옛 비밀번호 흔적만 있거나 인증 세션이 없으면 PIN을 한 번 받는다 */
+      localStorage.removeItem(LS_PASS);
+      state.pin = ""; paintPin();
+    }
+  });
 })();
