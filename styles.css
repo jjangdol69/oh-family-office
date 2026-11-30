@@ -109,7 +109,7 @@ h1,h2,h3,p{margin:0}
 
 /* 4개 공간 (2×2 평면도) */
 .rooms{display:grid;grid-template-columns:1fr 1fr;gap:2px;background:#dde2d9}
-.room{position:relative;aspect-ratio:1.5;overflow:hidden;cursor:pointer}
+.room{position:relative;aspect-ratio:1.35;overflow:hidden;cursor:pointer}
 .room::after{
   content:"";position:absolute;inset:0;z-index:3;pointer-events:none;
   transition:background .15s,box-shadow .15s;
@@ -430,7 +430,7 @@ h1,h2,h3,p{margin:0}
 @media (min-width:860px){
   .main{max-width:1120px;padding:12px 16px 0}
   .tabbar{max-width:1120px}
-  .desk-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px;align-items:stretch}
+  .desk-grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:14px;align-items:stretch}
   .desk-col{overflow-y:auto;padding-right:1px}
   .chat-card{min-height:0}
   .office-tools{margin-top:9px}

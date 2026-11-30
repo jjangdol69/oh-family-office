@@ -220,6 +220,7 @@ function enterApp() {
   buildOffice();
   if (!started) { started = true; startRealtime(); }
   paintOffice(); renderSeat();
+  if (window.matchMedia && window.matchMedia("(min-width: 860px)").matches) setSeatOpen(true);
   if (!state.me) openWhoSheet();
 }
 $("#lock-btn").addEventListener("click", () => {
