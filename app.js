@@ -125,7 +125,7 @@ function dayLabel(at) {
   const diff = Math.round((today - day) / 86400000);
   if (diff === 0) return "오늘";
   if (diff === 1) return "어제";
-  return `${d.getMonth() + 1}월 ${d.getDate()}일 (${\"일월화수목금토\"[d.getDay()]})`;
+  return `${d.getMonth() + 1}월 ${d.getDate()}일 (${"일월화수목금토"[d.getDay()]})`;
 }
 
 /* 받침에 맞는 조사 (회의·작업실로 / 거실로) */
