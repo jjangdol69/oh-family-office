@@ -257,7 +257,7 @@ h1,h2,h3,p{margin:0}
 }
 .ch-live.on{background:#4fc45f;box-shadow:0 0 0 2px rgba(79,196,95,.25)}
 .ch-name{
-  margin-top:1px;font-size:calc(var(--cw,30px) * .3);line-height:1;font-weight:800;
+  margin-top:1px;font-size:max(9px, calc(var(--cw,30px) * .3));line-height:1;font-weight:800;
   color:#4a443c;background:rgba(255,255,255,.88);border-radius:6px;padding:1px 4px;
   white-space:nowrap;
 }
@@ -266,7 +266,7 @@ h1,h2,h3,p{margin:0}
   position:absolute;bottom:calc(100% - 4px);left:50%;transform:translateX(-50%);
   max-width:calc(var(--cw,30px) * 3);
   background:#fff;border:1px solid #e5e1d7;border-radius:8px;padding:2px 5px;
-  font-size:calc(var(--cw,30px) * .28);font-weight:700;color:#4a443c;line-height:1.3;
+  font-size:max(9px, calc(var(--cw,30px) * .28));font-weight:700;color:#4a443c;line-height:1.3;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
   box-shadow:0 1px 3px rgba(80,60,40,.14);z-index:2;
 }
