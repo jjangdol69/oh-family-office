@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-title" content="방탄가족단">
 <title>방탄가족단</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%237fb84e'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="styles.css?v=14">
+<link rel="stylesheet" href="styles.css?v=15">
 </head>
 <body>
 
@@ -54,30 +54,26 @@
 
   <main class="main">
 
-    <!-- 비서실: 3D 아이소메트릭 오피스 + 내 자리 + 가족 대화 -->
+    <!-- 🏢 비서실: 1구역 통합 3D 비서실 + 가족 대화 -->
     <section class="view" id="view-desk">
       <div class="desk-grid">
 
         <div class="desk-col">
 
-          <!-- 3D 아이소메트릭 비서실 -->
+          <!-- 1구역 통합 3D 비서실 -->
           <div class="office-card">
             <div class="office-head">
               <span class="office-title">우리 비서실</span>
+              <span class="space-chip">한 공간 · 1구역</span>
               <span class="office-sub" id="here-count"></span>
-              <button type="button" class="shelf-chip" id="shelf-btn" aria-label="할 일 보러 가기">
-                <span class="sh-books" aria-hidden="true"><i></i><i></i><i></i></span>
-                <span class="sh-txt">할 일</span>
-                <span class="sh-n" id="shelf-n">0</span>
-              </button>
               <button type="button" class="fold-btn" id="office-fold" aria-expanded="true" aria-controls="office-body">접기 ▴</button>
             </div>
 
             <div class="office-body" id="office-body">
-              <div class="office" id="office">
-                <img class="office-bg" src="office-3d.jpg" alt="4개 구역으로 나뉜 3D 아이소메트릭 가족 비서실" draggable="false" decoding="async">
-                <div class="rooms" id="rooms"></div>
+              <div class="office" id="office" role="button" tabindex="0" aria-label="비서실 — 누르면 그 자리로 걸어갑니다">
+                <img class="office-bg" src="office-3d.jpg?v=15" alt="한 공간으로 통합된 3D 아이소메트릭 가족 비서실" draggable="false" decoding="async">
                 <div class="stage" id="stage" aria-hidden="true"></div>
+                <button type="button" class="board-hot" id="board-hot">📌 게시판</button>
               </div>
             </div>
 
@@ -86,7 +82,26 @@
               <button type="button" class="tool coffee" id="coffee">☕ 커피 한잔</button>
               <button type="button" class="tool todesk" id="to-desk">🪑 내 자리로</button>
             </div>
+
+            <div class="quick-bar">
+              <button type="button" class="quick" id="quick-board">
+                📌 가족 게시판 <span class="q-n" id="quick-board-n"></span>
+              </button>
+              <button type="button" class="quick" id="quick-todo">
+                📋 할 일 <span class="q-n" id="quick-todo-n"></span>
+              </button>
+            </div>
           </div>
+
+          <!-- 최신 가족 게시판 글 미리보기 -->
+          <button type="button" class="card board-peek" id="board-peek" aria-label="가족 게시판 전체 보기">
+            <span class="peek-head">
+              <b>📌 가족 게시판</b>
+              <em id="peek-sub">제안·의견을 한눈에</em>
+              <span class="peek-more">전체 ▸</span>
+            </span>
+            <span class="peek-rows" id="peek-rows"></span>
+          </button>
 
           <div class="seat-bar">
             <button type="button" class="seat-sum" id="seat-toggle" aria-expanded="false">
@@ -101,7 +116,7 @@
 
           <div class="seat-panel" id="seat-panel" hidden>
             <div class="who-row" id="who-row"></div>
-            <div class="seg" id="room-seg"></div>
+            <div class="seg" id="zone-seg"></div>
             <div class="status-row">
               <input id="status-input" type="text" maxlength="30" placeholder="한 줄 상태 (예: 운행 중)" autocomplete="off">
               <button type="button" id="status-save">저장</button>
@@ -130,8 +145,50 @@
       </div>
     </section>
 
+    <!-- 📌 가족 게시판 -->
+    <section class="view view-scroll" id="view-board" hidden>
+      <div class="board-bar">
+        <h2 class="sec-title">📌 가족 게시판 <span class="muted" id="board-count"></span></h2>
+        <button type="button" class="board-new" id="board-new">✏️ 새 글</button>
+      </div>
+
+      <div class="cat-filter" id="board-filter"></div>
+
+      <form class="card compose" id="board-form" hidden>
+        <div class="compose-top">
+          <button type="button" class="compose-who" id="compose-who">
+            <span class="ava" id="compose-ava"></span>
+            <span id="compose-who-name">나 선택</span>
+            <span class="compose-who-tip">바꾸기</span>
+          </button>
+          <div class="as-toggle small" id="board-as" role="group" aria-label="쓰는 사람">
+            <button type="button" data-bas="me" class="sel">본인</button>
+            <button type="button" data-bas="pickle">내 비서</button>
+          </div>
+        </div>
+
+        <div class="cat-pick" id="cat-pick"></div>
+
+        <input id="board-title" type="text" maxlength="60" placeholder="제목 (한 줄로)" autocomplete="off">
+        <textarea id="board-text" maxlength="1000" rows="3" placeholder="내용을 적어 주세요. 제안·의견·공지 무엇이든 좋아요."></textarea>
+
+        <div class="compose-actions">
+          <button type="button" class="ghost-b" id="board-cancel">취소</button>
+          <button type="submit" class="primary">올리기</button>
+        </div>
+      </form>
+
+      <div class="board-list" id="board-list"></div>
+
+      <p class="empty board-empty" id="board-empty" hidden>
+        아직 올라온 글이 없어요.<br>
+        여행·모임 제안, 의견, 공지를 자유롭게 남겨 주세요.
+      </p>
+    </section>
+
+    <!-- 📋 할 일 -->
     <section class="view view-scroll" id="view-todo" hidden>
-      <h2 class="sec-title">할 일 <span class="muted" id="todo-count"></span></h2>
+      <h2 class="sec-title">📋 할 일 <span class="muted" id="todo-count"></span></h2>
       <div class="card">
         <form class="input-row" id="todo-form">
           <input id="todo-input" type="text" maxlength="80" placeholder="할 일 추가" autocomplete="off">
@@ -145,8 +202,9 @@
   </main>
 
   <nav class="tabbar" id="tabbar">
-    <button type="button" data-tab="desk" class="active">비서실</button>
-    <button type="button" data-tab="todo">할 일 <span class="tab-n" id="tab-todo-n"></span></button>
+    <button type="button" data-tab="desk" class="active">🏢 비서실</button>
+    <button type="button" data-tab="board">📌 가족 게시판 <span class="tab-n" id="tab-board-n"></span></button>
+    <button type="button" data-tab="todo">📋 할 일 <span class="tab-n" id="tab-todo-n"></span></button>
   </nav>
 </div>
 
@@ -164,6 +222,6 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
-<script src="app.js?v=14"></script>
+<script src="app.js?v=15"></script>
 </body>
 </html>
