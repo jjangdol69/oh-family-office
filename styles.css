@@ -90,11 +90,11 @@ h1,h2,h3,p{margin:0}
 .desk-col{display:flex;flex-direction:column;gap:8px;min-height:0}
 
 /* 3D 비서실 — 늘 위에 고정, 아래에 대화창이 함께 뜬다 */
-.office-card{flex:0 0 auto;display:flex;justify-content:center}
+.office-card{flex:0 0 auto;width:100%;display:flex;justify-content:center}
 
 /* 3D 무대 — 이미지 실제 비율(1536×1024)을 지켜 잘리지 않고 좌표도 그대로 맞는다 */
 .office{
-  position:relative;width:100%;max-width:378px;aspect-ratio:1536 / 1024;overflow:hidden;
+  flex:0 1 auto;position:relative;width:100%;max-width:378px;aspect-ratio:1536 / 1024;overflow:hidden;
   border-radius:14px;background:#eae7e1;container-type:inline-size;cursor:pointer;
   box-shadow:0 1px 0 rgba(120,105,90,.10), inset 0 0 0 1px rgba(120,105,90,.12);
 }
