@@ -174,6 +174,11 @@ h1,h2,h3,p{margin:0}
   border-radius:50%;background:linear-gradient(#fffaf2,#f1e5d2);
   border:2px solid #e5d7c1;box-shadow:0 4px 0 rgba(150,130,100,.14);
 }
+.tbl::after{
+  content:"";position:absolute;left:50%;top:50%;width:18%;aspect-ratio:1;
+  transform:translate(-50%,-50%);border-radius:50%;
+  background:#fff;border:1.5px solid #e0d3bc;
+}
 .tbl.sm{aspect-ratio:1;height:auto}
 .cbn{background:linear-gradient(#eae0cd,#ddcfb6);border:1.5px solid #cdbb9c;border-radius:3px}
 .cm{

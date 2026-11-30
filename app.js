@@ -41,7 +41,7 @@ function roomOf(id) { return normRoom((state.office[id] || {}).room) || DEFAULT_
 /* 방 안 좌석 위치 — 방 크기 대비 비율, MEMBERS 순서대로 */
 const SEATS = {
   desk:    [[0.25, 0.36], [0.75, 0.36], [0.25, 0.75], [0.75, 0.75]],
-  meeting: [[0.25, 0.28], [0.75, 0.28], [0.25, 0.72], [0.75, 0.72]],
+  meeting: [[0.25, 0.29], [0.75, 0.29], [0.25, 0.71], [0.75, 0.71]],
   cafe:    [[0.26, 0.46], [0.74, 0.46], [0.26, 0.64], [0.74, 0.64]],
   living:  [[0.26, 0.34], [0.50, 0.34], [0.74, 0.34], [0.82, 0.76]]
 };
@@ -283,14 +283,13 @@ function furniture(id) {
       chair(25, 36), chair(75, 36), chair(25, 75), chair(75, 75),
       F("plt", "left:94%;top:88%"),
       F("plt sm", "left:5%;top:90%"),
-      F("mat", "left:34%;top:2%;width:32%;height:6%"),
-      F("mat", "left:34%;top:88%;width:32%;height:8%")
+      F("plt", "left:50%;top:92%")
     ].join("");
   }
   if (id === "meeting") {
     return [
       F("wb", "left:31%;top:5%;width:42%;height:11%"),
-      F("tbl", "left:18%;top:34%;width:64%;height:32%"),
+      F("tbl", "left:18%;top:37%;width:64%;height:26%"),
       chair(25, 24), chair(75, 24), chair(25, 70), chair(75, 70),
       F("cbn", "left:2%;top:74%;width:13%;height:20%"),
       F("plt", "left:93%;top:88%")
@@ -300,8 +299,8 @@ function furniture(id) {
     return [
       F("cm", "left:7%;top:16%;width:17%;height:16%"),
       F("bar", "left:5%;top:33%;width:90%;height:10%"),
-      F("tbl sm", "left:18%;top:74%;width:17%"),
-      F("tbl sm", "left:65%;top:74%;width:17%"),
+      F("tbl sm", "left:19%;top:75%;width:15%"),
+      F("tbl sm", "left:66%;top:75%;width:15%"),
       chair(26, 46), chair(74, 46), chair(26, 64), chair(74, 64),
       F("plt", "left:94%;top:15%"),
       F("plt sm", "left:47%;top:86%")
