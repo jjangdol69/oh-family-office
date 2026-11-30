@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f7f6f3">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="방탄가족단">
+<title>방탄가족단</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%237fb84e'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css?v=14p">
+</head>
+<body>
+
+<!-- 잠금 화면 -->
+<div id="lock" class="lock">
+  <div class="lock-card">
+    <div class="lock-critter" id="lock-critter"></div>
+    <h1>방탄가족단</h1>
+    <p class="sub">가족 PIN 4자리</p>
+
+    <div class="pin-dots" id="pin-dots"><span></span><span></span><span></span><span></span></div>
+    <p class="pin-msg" id="pin-msg"></p>
+
+    <div class="keypad" id="keypad">
+      <button type="button" data-key="1">1</button>
+      <button type="button" data-key="2">2</button>
+      <button type="button" data-key="3">3</button>
+      <button type="button" data-key="4">4</button>
+      <button type="button" data-key="5">5</button>
+      <button type="button" data-key="6">6</button>
+      <button type="button" data-key="7">7</button>
+      <button type="button" data-key="8">8</button>
+      <button type="button" data-key="9">9</button>
+      <button type="button" class="ghost" data-key="clear">지우기</button>
+      <button type="button" data-key="0">0</button>
+      <button type="button" class="ghost" data-key="back">⌫</button>
+    </div>
+  </div>
+</div>
+
+<!-- 본문 -->
+<div id="app" class="app" hidden>
+  <header class="topbar">
+    <span class="brand">방탄가족단 <em id="conn-label"></em></span>
+    <div class="topbar-right">
+      <button type="button" class="me-chip" id="me-chip">
+        <span class="me-dot" id="me-dot"></span>
+        <span id="me-name">나 선택</span>
+      </button>
+      <button type="button" class="icon-btn" id="lock-btn" aria-label="잠그기">🔒</button>
+    </div>
+  </header>
+
+  <main class="main">
+
+    <!-- 비서실: 3D 아이소메트릭 오피스 + 내 자리 + 가족 대화 -->
+    <section class="view" id="view-desk">
+      <div class="desk-grid">
+
+        <div class="desk-col">
+
+          <!-- 3D 아이소메트릭 비서실 -->
+          <div class="office-card">
+            <div class="office-head">
+              <span class="office-title">우리 비서실</span>
+              <span class="office-sub" id="here-count"></span>
+              <button type="button" class="shelf-chip" id="shelf-btn" aria-label="할 일 보러 가기">
+                <span class="sh-books" aria-hidden="true"><i></i><i></i><i></i></span>
+                <span class="sh-txt">할 일</span>
+                <span class="sh-n" id="shelf-n">0</span>
+              </button>
+              <button type="button" class="fold-btn" id="office-fold" aria-expanded="true" aria-controls="office-body">접기 ▴</button>
+            </div>
+
+            <div class="office-body" id="office-body">
+              <div class="office" id="office">
+                <img class="office-bg" src="office-3d.jpg" alt="4개 구역으로 나뉜 3D 아이소메트릭 가족 비서실" draggable="false" decoding="async">
+                <div class="rooms" id="rooms"></div>
+                <div class="stage" id="stage" aria-hidden="true"></div>
+              </div>
+            </div>
+
+            <div class="office-tools">
+              <button type="button" class="tool meet" id="meet-call">📣 회의 소집</button>
+              <button type="button" class="tool coffee" id="coffee">☕ 커피 한잔</button>
+              <button type="button" class="tool todesk" id="to-desk">🪑 내 자리로</button>
+            </div>
+          </div>
+
+          <div class="seat-bar">
+            <button type="button" class="seat-sum" id="seat-toggle" aria-expanded="false">
+              <span class="ava" id="seat-ava"></span>
+              <span class="seat-sum-txt">
+                <span class="seat-sum-name" id="seat-sum-name">나 선택</span>
+                <span class="seat-sum-sub" id="seat-sum-sub">내 자리를 골라 주세요</span>
+              </span>
+              <span class="seat-caret" id="seat-caret">내 자리 ▾</span>
+            </button>
+          </div>
+
+          <div class="seat-panel" id="seat-panel" hidden>
+            <div class="who-row" id="who-row"></div>
+            <div class="seg" id="room-seg"></div>
+            <div class="status-row">
+              <input id="status-input" type="text" maxlength="30" placeholder="한 줄 상태 (예: 운행 중)" autocomplete="off">
+              <button type="button" id="status-save">저장</button>
+            </div>
+          </div>
+
+        </div>
+
+        <div class="card chat-card">
+          <div class="chat-head">
+            <span class="chat-title">가족 대화 <em class="chat-sub" id="chat-live"></em></span>
+            <div class="as-toggle" id="as-toggle" role="group" aria-label="말하는 사람">
+              <button type="button" data-as="me" class="sel">나</button>
+              <button type="button" data-as="pickle">내 비서</button>
+            </div>
+          </div>
+          <div class="chat-list" id="chat-list">
+            <p class="empty">아직 메모가 없어요.</p>
+          </div>
+          <form class="input-row" id="chat-form">
+            <input id="chat-input" type="text" maxlength="200" placeholder="가족·비서에게 한마디" autocomplete="off">
+            <button type="submit">보내기</button>
+          </form>
+        </div>
+
+      </div>
+    </section>
+
+    <section class="view view-scroll" id="view-todo" hidden>
+      <h2 class="sec-title">할 일 <span class="muted" id="todo-count"></span></h2>
+      <div class="card">
+        <form class="input-row" id="todo-form">
+          <input id="todo-input" type="text" maxlength="80" placeholder="할 일 추가" autocomplete="off">
+          <button type="submit">추가</button>
+        </form>
+        <ul class="todo-list" id="todo-list"></ul>
+        <p class="empty" id="todo-empty">할 일이 없어요.</p>
+      </div>
+    </section>
+
+  </main>
+
+  <nav class="tabbar" id="tabbar">
+    <button type="button" data-tab="desk" class="active">비서실</button>
+    <button type="button" data-tab="todo">할 일 <span class="tab-n" id="tab-todo-n"></span></button>
+  </nav>
+</div>
+
+<!-- 누구세요 -->
+<div class="sheet-backdrop" id="who-sheet" hidden>
+  <div class="sheet">
+    <h3>나는 누구인가요?</h3>
+    <div class="who-list" id="who-list"></div>
+    <button type="button" class="sheet-close" id="who-close">닫기</button>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+<script src="app.js?v=14p"></script>
+</body>
+</html>
