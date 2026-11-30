@@ -298,7 +298,8 @@ h1,h2,h3,p{margin:0}
 
 /* ── 📌 가족 게시판 ───────────────────── */
 .board-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 2px 8px}
-.board-bar .sec-title{margin:0}
+.board-bar .sec-title{margin:0;font-size:15px;font-weight:800;color:var(--ink);letter-spacing:-.2px}
+.board-bar .sec-title .muted{font-size:12px;font-weight:700}
 .board-new{
   font-size:12px;font-weight:800;padding:7px 12px;border-radius:9px;
   background:var(--accent);color:#fff;white-space:nowrap;
