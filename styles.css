@@ -150,6 +150,9 @@ h1,h2,h3,p{margin:0}
 .room.mine .room-tag{background:rgba(241,250,229,.80);border-color:rgba(196,228,163,.95)}
 .room.mine .room-tag em{color:var(--accent-deep)}
 .room-right .room-tag{left:auto;right:2.4%}
+/* 아래쪽 두 구역은 자기 벽면 위로 이름표를 조금 내린다 */
+.room-cafe .room-tag{top:12%}
+.room-living .room-tag{top:8%}
 
 /* 캐릭터 — 3D 배경 위에 떠 있는 느낌 */
 .stage{position:absolute;inset:0;z-index:5;pointer-events:none}
@@ -162,8 +165,8 @@ h1,h2,h3,p{margin:0}
   position:absolute;left:50%;top:calc(var(--cw,30px) * .37);
   width:calc(var(--cw,30px) * .82);height:calc(var(--cw,30px) * .26);
   transform:translateX(-50%);border-radius:50%;
-  background:radial-gradient(ellipse at center, rgba(58,44,28,.34), rgba(58,44,28,.12) 55%, rgba(58,44,28,0) 72%);
-  filter:blur(.4px);
+  background:radial-gradient(ellipse at center, rgba(52,38,24,.42), rgba(52,38,24,.16) 55%, rgba(52,38,24,0) 72%);
+  filter:blur(.6px);
 }
 .ch-bob{display:flex;flex-direction:column;align-items:center;position:relative;will-change:transform}
 .ch.walking .ch-bob{animation:walk .3s ease-in-out infinite}
