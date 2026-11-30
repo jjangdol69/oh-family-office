@@ -187,26 +187,31 @@ h1,h2,h3,p{margin:0}
 .board-peek{
   flex:0 0 auto;width:100%;max-width:378px;margin:0 auto;
   display:flex;align-items:center;gap:4px;min-height:38px;
-  padding:4px 4px 4px 8px;border-radius:12px;
+  padding:2px 4px 2px 8px;border-radius:12px;
   background:#fff;border:1px solid var(--line);
   box-shadow:0 1px 0 rgba(120,105,90,.05);
 }
 .board-peek.is-empty{border-style:dashed}
 .peek-head{display:none}
 .peek-rows{flex:1 1 auto;min-width:0;display:flex;flex-direction:column}
+/* 모바일: 한 줄에 다 넣기엔 좁아 두 줄 — 제목은 첫줄, 작성자·공감/댓글은 둘째줄 */
 .peek-row{
-  display:flex;align-items:center;gap:5px;width:100%;min-width:0;
-  padding:3px 2px;text-align:left;line-height:1.2;
+  display:grid;grid-template-columns:auto auto minmax(0,1fr);
+  grid-template-areas:"pin cat title" "pin who meta";
+  align-items:center;column-gap:5px;row-gap:0;
+  width:100%;min-width:0;padding:2px;text-align:left;line-height:1.2;
 }
+.peek-row.is-empty{display:flex;align-items:center;gap:5px}
 .peek-row + .peek-row{display:none}
-.peek-pin{flex:0 0 auto;font-size:11.5px;line-height:1}
+.peek-pin{grid-area:pin;flex:0 0 auto;font-size:11.5px;line-height:1}
+.peek-row .cat{grid-area:cat;justify-self:start}
 .peek-title{
-  flex:1 1 auto;min-width:0;font-size:12.5px;font-weight:700;color:var(--ink);letter-spacing:-.2px;
+  grid-area:title;flex:1 1 auto;min-width:0;font-size:12.5px;font-weight:700;color:var(--ink);letter-spacing:-.2px;
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
 }
 .peek-row.is-empty .peek-title{font-weight:600;color:#8b8b86}
-.peek-who{flex:0 0 auto;font-size:10.5px;font-weight:700;color:#8b8b86;white-space:nowrap}
-.peek-meta{flex:0 0 auto;font-size:10.5px;font-weight:700;color:#a8a8a2;white-space:nowrap}
+.peek-who{grid-area:who;justify-self:start;flex:0 0 auto;font-size:10.5px;font-weight:700;color:#8b8b86;white-space:nowrap}
+.peek-meta{grid-area:meta;justify-self:start;flex:0 0 auto;font-size:10.5px;font-weight:700;color:#a8a8a2;white-space:nowrap}
 .peek-cue{
   flex:0 0 auto;font-size:12px;font-weight:800;color:var(--accent-deep);
   background:var(--accent-bg);border-radius:6px;padding:1px 5px;
@@ -429,7 +434,7 @@ h1,h2,h3,p{margin:0}
   .peek-head{display:flex;align-items:center;gap:6px;margin-bottom:4px;padding-right:52px}
   .peek-h{font-size:12.5px;font-weight:800;color:var(--ink);letter-spacing:-.2px}
   .peek-h-n{font-size:11px;font-weight:700;color:#a8a8a2}
-  .peek-row{padding:6px 2px;border-top:1px solid var(--line);border-radius:0}
+  .peek-row{display:flex;gap:6px;padding:6px 2px;border-top:1px solid var(--line);border-radius:0}
   .peek-row:hover{background:#fafbf7}
   .peek-row + .peek-row{display:flex}
   .peek-title{font-size:12.5px}
