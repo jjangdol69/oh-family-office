@@ -252,7 +252,6 @@ function enterApp() {
   buildOffice();
   if (!started) { started = true; startRealtime(); }
   paintOffice(); renderSeat(); renderBoard(); renderPeek();
-  if (window.matchMedia && window.matchMedia("(min-width: 860px)").matches) setSeatOpen(true);
   if (!state.me) openWhoSheet();
 }
 $("#lock-btn").addEventListener("click", () => {
@@ -367,12 +366,25 @@ function paintOffice() {
 
   /* 접속 인원 */
   const liveN = MEMBERS.filter((m) => isLive((state.office[m.id] || {}).at)).length;
-  const here = $("#here-count");
-  if (here) here.textContent = liveN ? `${liveN}명 접속 중` : "";
+  paintPresence(liveN);
   const chatLive = $("#chat-live");
   if (chatLive) chatLive.textContent = liveN ? `${liveN}명 접속` : "";
 
   requestAnimationFrame(() => placeChars(false));
+}
+
+/* 헤더 접속자 — 지금 접속 중인 가족만 (내 칩은 강조) */
+function paintPresence(liveN) {
+  const box = $("#presence");
+  if (!box) return;
+  const live = MEMBERS.filter((m) => isLive((state.office[m.id] || {}).at));
+  const n = typeof liveN === "number" ? liveN : live.length;
+  box.innerHTML = n
+    ? live.map((m) => {
+        const z = zoneById(zoneOf(m.id));
+        return `<button type="button" class="pchip${state.me === m.id ? " me" : ""}" data-pchip="${m.id}" title="${esc(m.name)} · ${esc(z ? z.name : "")}"><i style="background:${esc(m.color)}"></i>${esc(m.name)}</button>`;
+      }).join("")
+    : `<span class="pchip none">혼자 있어요</span>`;
 }
 
 /* 캐릭터를 좌석 좌표로 옮긴다 (존을 바꾸면 CSS transition이 걷는 느낌을 낸다) */
@@ -467,76 +479,28 @@ $("#office").addEventListener("keydown", (e) => {
   setZone(DEFAULT_ZONE, "🪑 내 자리로 총총…");
 });
 
-let meetingNoticeAt = 0;
-$("#meet-call").addEventListener("click", () => {
-  if (!state.me) { openWhoSheet(); return; }
-  setZone("meeting", "📣 회의 테이블로 총총…", "회의 소집!");
-  /* 같은 취지를 1분 안에 두 번 올리지 않는다 */
-  if (Date.now() - meetingNoticeAt > 60 * 1000) {
-    meetingNoticeAt = Date.now();
-    db.ref("messages").push({ by: state.me, text: "📣 회의 테이블로 모여요!", at: Date.now() });
-  }
-});
-$("#coffee").addEventListener("click", () => {
-  if (!state.me) { openWhoSheet(); return; }
-  setZone("cafe", "☕ 커피 바에서 한잔…", "커피 한잔 ☕");
-});
-$("#to-desk").addEventListener("click", () => {
-  if (!state.me) { openWhoSheet(); return; }
-  setZone(DEFAULT_ZONE, "🪑 내 자리로 복귀", ZONE_STATUS[DEFAULT_ZONE]);
-});
-$("#quick-board").addEventListener("click", () => setTab("board"));
-$("#quick-todo").addEventListener("click", () => setTab("todo"));
-$("#board-peek").addEventListener("click", () => setTab("board"));
 $("#board-hot").addEventListener("click", (e) => { e.stopPropagation(); setTab("board"); });
 
-/* 접기 / 펼치기 */
-function setOfficeOpen(open) {
-  $("#office-body").hidden = !open;
-  $("#office-fold").setAttribute("aria-expanded", open ? "true" : "false");
-  $("#office-fold").textContent = open ? "접기 ▴" : "펼치기 ▾";
-  if (open) requestAnimationFrame(() => placeChars(true));
-}
-$("#office-fold").addEventListener("click", () => setOfficeOpen($("#office-body").hidden));
-
-/* ── 내 자리 ──────────────────────────── */
+/* ── 내 자리 (이름 고르기 시트) ─────────── */
 function renderSeat() {
   const me = state.me ? memberById(state.me) : null;
   const my = me ? (state.office[me.id] || {}) : {};
   const myZone = me ? zoneById(zoneOf(me.id)) : null;
 
-  $("#seat-ava").innerHTML = me ? critter(me) : `<span class="seat-ava-empty"></span>`;
-  $("#seat-sum-name").textContent = me ? `${me.name} · ${me.role}` : "나 선택";
-  $("#seat-sum-sub").textContent = me
-    ? [myZone ? myZone.name : "자리 미정", my.status || ""].filter(Boolean).join(" · ")
-    : "내 자리를 골라 주세요";
+  paintPresence();
 
-  $("#who-row").innerHTML = MEMBERS.map((m) =>
-    `<button type="button" class="who-btn ${state.me === m.id ? "sel" : ""}" data-who="${m.id}">
-      <span class="ava">${critter(m)}</span>${esc(m.name)}
-    </button>`).join("");
-
-  $("#zone-seg").innerHTML = ZONES.map((z) =>
-    `<button type="button" class="${myZone && myZone.id === z.id ? "sel" : ""}" data-zone-pick="${z.id}">${esc(z.short)}</button>`).join("");
-
-  if (me) {
-    $("#me-name").textContent = me.name;
-    $("#me-dot").style.background = isLive(my.at) ? "#7fb84e" : "#cfcec9";
-    if (document.activeElement !== $("#status-input")) $("#status-input").value = my.status || "";
-  } else {
-    $("#me-name").textContent = "나 선택";
-    $("#me-dot").style.background = "#cfcec9";
+  const sheetMe = $("#sheet-me");
+  if (sheetMe) sheetMe.hidden = !me;
+  const zoneSeg = $("#zone-seg");
+  if (zoneSeg) {
+    zoneSeg.innerHTML = ZONES.map((z) =>
+      `<button type="button" class="${myZone && myZone.id === z.id ? "sel" : ""}" data-zone-pick="${z.id}">${esc(z.short)}</button>`).join("");
   }
+  const statusInput = $("#status-input");
+  if (statusInput && document.activeElement !== statusInput) statusInput.value = me ? (my.status || "") : "";
   renderAsToggle();
   renderComposeWho();
 }
-
-function setSeatOpen(open) {
-  $("#seat-panel").hidden = !open;
-  $("#seat-toggle").setAttribute("aria-expanded", open ? "true" : "false");
-  $("#seat-caret").textContent = open ? "접기 ▴" : "내 자리 ▾";
-}
-$("#seat-toggle").addEventListener("click", () => setSeatOpen($("#seat-panel").hidden));
 
 function setPresence(patch, note) {
   if (!state.me) { openWhoSheet(); return; }
@@ -544,9 +508,6 @@ function setPresence(patch, note) {
   db.ref("office/" + state.me).update(Object.assign({ room: zoneOf(state.me), status: cur.status || "", at: Date.now() }, patch));
   if (note) toast(note);
 }
-$("#who-row").addEventListener("click", (e) => {
-  const b = e.target.closest("[data-who]"); if (b) pickMe(b.dataset.who);
-});
 $("#zone-seg").addEventListener("click", (e) => {
   const b = e.target.closest("[data-zone-pick]");
   if (!b) return;
@@ -568,7 +529,7 @@ function openWhoSheet() {
   $("#who-sheet").hidden = false;
 }
 $("#who-close").addEventListener("click", () => { $("#who-sheet").hidden = true; });
-$("#me-chip").addEventListener("click", openWhoSheet);
+$("#presence").addEventListener("click", () => openWhoSheet());
 $("#who-sheet").addEventListener("click", (e) => { if (e.target.id === "who-sheet") $("#who-sheet").hidden = true; });
 $("#who-list").addEventListener("click", (e) => {
   const b = e.target.closest("[data-pick]");
@@ -993,6 +954,8 @@ $("#todo-list").addEventListener("click", (e) => {
   if (!vv) return;
   const fit = () => {
     document.documentElement.style.setProperty("--vvh", Math.round(vv.height) + "px");
+    /* 키보드가 올라와 화면이 많이 줄면 3D를 작게 해 대화창을 살린다 */
+    document.body.classList.toggle("kb", vv.height < 560);
   };
   vv.addEventListener("resize", fit);
   vv.addEventListener("scroll", fit);
