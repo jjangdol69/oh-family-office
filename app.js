@@ -770,25 +770,64 @@ function renderBoard() {
 
 function renderPeek() {
   const rows = $("#peek-rows");
-  const sub = $("#peek-sub");
   if (!rows) return;
   const items = boardItems();
+  const box = $("#board-peek");
+  const cnt = $("#peek-count");
+  const plus = $("#peek-plus");
+  if (box) box.classList.toggle("is-empty", !items.length);
+  if (cnt) cnt.textContent = items.length ? items.length + "개 글" : "";
+  if (plus) plus.textContent = items.length > 1 ? "+" + (items.length - 1) : "";
+
   if (!items.length) {
-    if (sub) sub.textContent = "첫 제안을 남겨 보세요";
-    rows.innerHTML = `<span class="peek-empty">아직 글이 없어요 · 눌러서 글쓰기</span>`;
+    rows.innerHTML = `<button type="button" class="peek-row is-empty" data-peek="">
+      <span class="peek-pin" aria-hidden="true">📌</span>
+      <span class="peek-title">가족 게시판 · 첫 제안을 남겨보세요</span>
+      <span class="peek-cue" aria-hidden="true">+</span>
+    </button>`;
     return;
   }
-  if (sub) sub.textContent = items.length + "개 글 · 최신부터";
-  rows.innerHTML = items.slice(0, 2).map((p) => {
+
+  rows.innerHTML = items.slice(0, 4).map((p) => {
     const cat = catById(p.cat);
     const a = postAuthor(p);
-    return `<span class="peek-row">
+    const likes = likesOf(p).length;
+    const cs = commentsOf(p).length;
+    const meta = [likes ? "👍" + likes : "", cs ? "💬" + cs : ""].filter(Boolean).join(" ");
+    return `<button type="button" class="peek-row" data-peek="${esc(p.key)}">
+      <span class="peek-pin" aria-hidden="true">📌</span>
       <span class="cat mini cat-${cat.id}">${cat.label.replace(/^[^ ]+ /, "")}</span>
       <span class="peek-title">${esc(p.title || p.text || "")}</span>
       <span class="peek-who">${esc(a.name)}</span>
-    </span>`;
+      ${meta ? `<span class="peek-meta">${meta}</span>` : ""}
+    </button>`;
   }).join("");
 }
+
+/* 게시판 글 하나로 바로 가기 (해당 글이 화면 중앙에 오게) */
+function openBoardPost(key) {
+  if (!key) { setTab("board"); setWriting(true); return; }
+  state.boardCat = "all";
+  renderBoard();
+  setTab("board");
+  const el = document.querySelector(`#board-list [data-post="${key}"]`);
+  if (!el) return;
+  requestAnimationFrame(() => {
+    el.scrollIntoView({ block: "center" });
+    el.classList.add("flash");
+    setTimeout(() => el.classList.remove("flash"), 1600);
+  });
+}
+$("#peek-rows").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-peek]");
+  if (!b) return;
+  openBoardPost(b.dataset.peek);
+});
+$("#peek-all").addEventListener("click", () => {
+  state.boardCat = "all";
+  renderBoard();
+  setTab("board");
+});
 
 /* 글쓰기 폼 */
 function renderComposeWho() {
