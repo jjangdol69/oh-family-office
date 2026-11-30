@@ -19,16 +19,32 @@ const MEMBERS = [
   { id: "hyeok",     name: "혁이", role: "아들", color: "#8fc9f2", ink: "#2f7bb8", mark: "ㅎ", pickle: "혁이의 피클" },
   { id: "jiwoo",     name: "지우", role: "딸",   color: "#ffd47e", ink: "#a97d00", mark: "ㅈ", pickle: "지우의 피클" }
 ];
+
+/* 비서실 4개 공간 (예전 '비서 작업실'은 회의·작업실로 합쳐 읽는다) */
 const ROOMS = [
-  { id: "living",  name: "가족 거실" },
-  { id: "meeting", name: "회의·작업실" }
+  { id: "desk",    name: "오픈형 비서실", short: "비서실" },
+  { id: "meeting", name: "회의·작업실",   short: "회의실" },
+  { id: "cafe",    name: "셀프카페",      short: "카페" },
+  { id: "living",  name: "가족 거실",     short: "거실" }
 ];
-/* 예전 '비서 작업실'(work)은 '회의·작업실'로 합쳐 읽는다 */
+const ROOM_IDS = ROOMS.map((r) => r.id);
+const DEFAULT_ROOM = "desk";   /* 방 미설정 가족은 비서실에 앉아 있게 한다 */
+
 function normRoom(room) {
   if (room === "work") return "meeting";
-  return ROOMS.some((r) => r.id === room) ? room : null;
+  return ROOM_IDS.indexOf(room) >= 0 ? room : null;
 }
-function roomById(id) { return ROOMS.find((r) => r.id === normRoom(id)) || null; }
+function roomById(id) { const r = normRoom(id); return r ? ROOMS.find((x) => x.id === r) : null; }
+/* 표시용 방: 미설정이면 비서실 */
+function roomOf(id) { return normRoom((state.office[id] || {}).room) || DEFAULT_ROOM; }
+
+/* 방 안 좌석 위치 — 방 크기 대비 비율, MEMBERS 순서대로 */
+const SEATS = {
+  desk:    [[0.25, 0.40], [0.75, 0.40], [0.25, 0.72], [0.75, 0.72]],
+  meeting: [[0.25, 0.24], [0.75, 0.24], [0.25, 0.70], [0.75, 0.70]],
+  cafe:    [[0.26, 0.46], [0.74, 0.46], [0.26, 0.70], [0.74, 0.70]],
+  living:  [[0.26, 0.34], [0.50, 0.34], [0.74, 0.34], [0.82, 0.76]]
+};
 
 const PIN_SALT = "ofs-2026-family:";
 const PIN_HASH = "aa5cbb473ced295ba4835b53968b12c9c8bb72864e543aa3345ef1256ca10e77";
@@ -70,7 +86,7 @@ function clock(at) {
   const d = new Date(at || Date.now());
   return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
 }
-const isLive = (at) => at && Date.now() - at < 5 * 60 * 1000;
+const isLive = (at) => !!at && Date.now() - at < 5 * 60 * 1000;
 
 /* 색 → 옅은 톤 (비서 말풍선 배경) */
 function tint(hex, a) {
@@ -109,7 +125,7 @@ function dayLabel(at) {
   const diff = Math.round((today - day) / 86400000);
   if (diff === 0) return "오늘";
   if (diff === 1) return "어제";
-  return `${d.getMonth() + 1}월 ${d.getDate()}일 (${"일월화수목금토"[d.getDay()]})`;
+  return `${d.getMonth() + 1}월 ${d.getDate()}일 (${\"일월화수목금토\"[d.getDay()]})`;
 }
 
 /* 받침에 맞는 조사 (회의·작업실로 / 거실로) */
@@ -201,8 +217,9 @@ let started = false;
 function enterApp() {
   $("#lock").style.display = "none";
   $("#app").hidden = false;
+  buildOffice();
   if (!started) { started = true; startRealtime(); }
-  renderRooms(); renderSeat();
+  paintOffice(); renderSeat();
   if (!state.me) openWhoSheet();
 }
 $("#lock-btn").addEventListener("click", () => {
@@ -225,7 +242,7 @@ function startRealtime() {
       norm[id] = p;
     });
     state.office = norm;
-    renderRooms(); renderSeat();
+    paintOffice(); renderSeat();
   });
   db.ref("messages").limitToLast(200).on("value", (s) => {
     const v = s.val() || {};
@@ -233,41 +250,262 @@ function startRealtime() {
       .map((k) => normMsg(k, v[k]))
       .filter(Boolean)
       .sort((a, b) => (a.ts || 0) - (b.ts || 0));
-    renderChat();
+    renderChat(); paintOffice();
   });
   db.ref("todos").on("value", (s) => { state.todos = s.val() || {}; renderTodos(); });
-  db.ref("setting/pickle").on("value", (s) => { state.pickles = s.val() || {}; renderSeat(); renderChat(); renderTodos(); });
+  db.ref("setting/pickle").on("value", (s) => { state.pickles = s.val() || {}; renderSeat(); renderChat(); renderTodos(); paintOffice(); });
 
   if (state.me) db.ref("office/" + state.me).update({ at: Date.now() });
   setInterval(() => { if (state.me) db.ref("office/" + state.me).update({ at: Date.now() }); }, 45 * 1000);
-  setInterval(() => { renderRooms(); renderSeat(); renderChat(); }, 60 * 1000);
+  setInterval(() => { paintOffice(); renderSeat(); renderChat(); }, 60 * 1000);
+
+  if (window.ResizeObserver) {
+    let raf = 0;
+    new ResizeObserver(() => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => placeChars(false));
+    }).observe($("#office"));
+  }
+  window.addEventListener("resize", () => { placeChars(true); });
 }
 
-/* ── 방 현황 (2개 방) ─────────────────── */
-function renderRooms() {
-  const grid = $("#room-grid");
-  const myRoom = state.me ? normRoom((state.office[state.me] || {}).room) : null;
-  grid.innerHTML = ROOMS.map((room) => {
-    const people = MEMBERS.filter((m) => normRoom((state.office[m.id] || {}).room) === room.id);
-    const faces = people.map((m) => `<span class="rt-face">${critter(m)}</span>`).join("");
-    return `<button type="button" class="room-tile ${myRoom === room.id ? "mine" : ""}" data-room="${room.id}">
-      <span class="rt-top">
-        <span class="rt-name">${esc(room.name)}${myRoom === room.id ? `<em class="rt-mine">내 자리</em>` : ""}</span>
-        <span class="rt-count">${people.length}명</span>
-      </span>
-      <span class="rt-faces">${faces || `<span class="rt-empty">비어 있음</span>`}</span>
-    </button>`;
-  }).join("");
+/* ── 2D 비서실 평면도 ─────────────────── */
+/* 가구는 방 크기 대비 % — 방은 어느 화면에서도 같은 가로세로비(1.5)를 쓴다 */
+function furniture(id) {
+  const F = (cls, style, inner) => `<i class="fu ${cls}" style="${style}">${inner || ""}</i>`;
+  const desk = (x, y) => F("dk", `left:${x}%;top:${y}%;width:46%;height:24%`, `<b class="mon"></b><b class="kb"></b><b class="cup"></b>`);
+  const chair = (x, y) => F("chr", `left:${x}%;top:${y}%`);
 
-  const live = MEMBERS.filter((m) => isLive((state.office[m.id] || {}).at)).length;
-  $("#here-count").textContent = live ? `${live}명 접속` : "";
+  if (id === "desk") {
+    return [
+      desk(2, 11), desk(52, 11), desk(2, 43), desk(52, 43),
+      chair(25, 40), chair(75, 40), chair(25, 72), chair(75, 72),
+      F("plt", "left:94%;top:88%"),
+      F("plt sm", "left:5%;top:90%"),
+      F("mat", "left:36%;top:2%;width:28%;height:6%")
+    ].join("");
+  }
+  if (id === "meeting") {
+    return [
+      F("wb", "left:31%;top:5%;width:42%;height:11%"),
+      F("tbl", "left:18%;top:30%;width:64%;height:34%"),
+      chair(25, 24), chair(75, 24), chair(25, 70), chair(75, 70),
+      F("cbn", "left:2%;top:74%;width:13%;height:20%"),
+      F("plt", "left:93%;top:88%")
+    ].join("");
+  }
+  if (id === "cafe") {
+    return [
+      F("cm", "left:7%;top:16%;width:17%;height:16%"),
+      F("bar", "left:5%;top:33%;width:90%;height:10%"),
+      F("tbl sm", "left:17%;top:72%;width:18%"),
+      F("tbl sm", "left:65%;top:72%;width:18%"),
+      F("plt", "left:94%;top:15%"),
+      F("plt sm", "left:47%;top:86%")
+    ].join("");
+  }
+  /* living */
+  return [
+    F("rug", "left:6%;top:27%;width:88%;height:64%"),
+    F("sofa", "left:8%;top:13%;width:84%;height:21%"),
+    F("tbl sm", "left:38%;top:55%;width:24%"),
+    F("cush", "left:75%;top:68%;width:15%;height:12%"),
+    F("tv", "left:57%;top:3%;width:29%;height:8%"),
+    F("plt", "left:94%;top:88%"),
+    F("plt sm", "left:5%;top:88%")
+  ].join("");
 }
+
+let officeBuilt = false;
+function buildOffice() {
+  if (officeBuilt) return;
+  officeBuilt = true;
+  $("#rooms").innerHTML = ROOMS.map((r) => `
+    <div class="room room-${r.id}" data-room="${r.id}" role="button" tabindex="0"
+         aria-label="${esc(r.name)}로 이동">
+      <span class="room-tag"><b>${esc(r.name)}</b><em data-room-n="${r.id}">0</em></span>
+      <span class="room-furn" aria-hidden="true">${furniture(r.id)}</span>
+    </div>`).join("");
+
+  $("#stage").innerHTML = MEMBERS.map((m) => `
+    <div class="ch" data-ch="${m.id}" style="--ch:${m.color};--chInk:${m.ink}">
+      <div class="ch-bob">
+        <span class="ch-bubble" data-bubble="${m.id}" hidden></span>
+        <span class="ch-face">${critter(m)}<i class="ch-live" data-live="${m.id}"></i></span>
+        <span class="ch-name">${esc(m.name)}</span>
+      </div>
+    </div>`).join("");
+}
+
+/* 말풍선 글: 상태 → 최근 대화 한 줄 */
+function bubbleText(m) {
+  const st = ((state.office[m.id] || {}).status || "").trim();
+  if (st) return st;
+  const mine = state.messages.filter((x) => x.ownerId === m.id);
+  const last = mine[mine.length - 1];
+  if (last && Date.now() - last.ts < 30 * 60 * 1000) return last.text;
+  return "";
+}
+
+function paintOffice() {
+  const rooms = $("#rooms");
+  if (!rooms || !rooms.children.length) return;
+  const office = $("#office");
+  const compact = office.getBoundingClientRect().width < 520;
+
+  let newestId = "";
+  for (let i = state.messages.length - 1; i >= 0; i--) {
+    const m = state.messages[i];
+    if (m.ownerId && Date.now() - m.ts < 30 * 60 * 1000) { newestId = m.ownerId; break; }
+  }
+
+  ROOMS.forEach((r) => {
+    const el = rooms.querySelector(`.room[data-room="${r.id}"]`);
+    if (!el) return;
+    const n = MEMBERS.filter((m) => roomOf(m.id) === r.id).length;
+    const cnt = el.querySelector(`[data-room-n="${r.id}"]`);
+    if (cnt) cnt.textContent = n + "명";
+    el.classList.toggle("mine", !!state.me && roomOf(state.me) === r.id);
+  });
+
+  MEMBERS.forEach((m) => {
+    const ch = office.querySelector(`[data-ch="${m.id}"]`);
+    if (!ch) return;
+    const my = state.office[m.id] || {};
+    ch.classList.toggle("me", state.me === m.id);
+    ch.classList.toggle("live", isLive(my.at));
+    const live = ch.querySelector(`[data-live="${m.id}"]`);
+    if (live) live.classList.toggle("on", isLive(my.at));
+    const room = roomById(roomOf(m.id));
+    ch.title = `${m.name} · ${room ? room.name : ""}${my.status ? " · " + my.status : ""}`;
+
+    const bub = ch.querySelector(`[data-bubble="${m.id}"]`);
+    const txt = bubbleText(m);
+    /* 좁은 화면에선 말풍선이 겹치지 않게 가장 최근 한 명(+내 상태)만 */
+    const show = !!txt && (!compact || m.id === newestId || (state.me === m.id && !!my.status));
+    if (bub) {
+      bub.textContent = txt;
+      bub.hidden = !show;
+    }
+  });
+
+  /* 접속 인원 · 책꽂이 남은 할 일 */
+  const liveN = MEMBERS.filter((m) => isLive((state.office[m.id] || {}).at)).length;
+  const here = $("#here-count");
+  if (here) here.textContent = liveN ? `${liveN}명 접속 중` : "";
+  const chatLive = $("#chat-live");
+  if (chatLive) chatLive.textContent = liveN ? `${liveN}명 접속` : "";
+}
+
+/* 캐릭터를 좌석 좌표로 옮긴다 (방을 바꾸면 CSS transition이 걷는 느낌을 낸다) */
+const walkingTimers = {};
+function placeChars(instant) {
+  const office = $("#office");
+  if (!office) return;
+  const ob = office.getBoundingClientRect();
+  if (ob.width < 60) return;
+
+  const roomEl0 = office.querySelector(".room");
+  if (!roomEl0) return;
+  const roomW = roomEl0.getBoundingClientRect().width;
+  const cw = Math.round(Math.min(34, Math.max(22, roomW * 0.115)));
+  office.style.setProperty("--cw", cw + "px");
+
+  if (instant) office.classList.add("no-anim");
+
+  MEMBERS.forEach((m) => {
+    const ch = office.querySelector(`[data-ch="${m.id}"]`);
+    if (!ch) return;
+    const rid = roomOf(m.id);
+    const roomEl = office.querySelector(`.room[data-room="${rid}"]`);
+    if (!roomEl) return;
+    const rb = roomEl.getBoundingClientRect();
+    const idx = MEMBERS.indexOf(m);
+    const seats = SEATS[rid] || SEATS[DEFAULT_ROOM];
+    const s = seats[idx] || [0.5, 0.5];
+    const x = (rb.left - ob.left) + rb.width * s[0];
+    const y = (rb.top - ob.top) + rb.height * s[1];
+
+    const before = ch.dataset.room;
+    const walked = before && before !== rid;
+    ch.style.left = x + "px";
+    ch.style.top = y + "px";
+    ch.dataset.room = rid;
+
+    if (walked && !instant) {
+      ch.classList.add("walking");
+      clearTimeout(walkingTimers[m.id]);
+      walkingTimers[m.id] = setTimeout(() => ch.classList.remove("walking"), 820);
+    }
+  });
+
+  /* 첫 배치가 한 번 그려진 뒤에만 이동 애니메이션을 켠다 (모서리에서 날아오지 않게) */
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      MEMBERS.forEach((m) => {
+        const ch = office.querySelector(`[data-ch="${m.id}"]`);
+        if (ch) ch.classList.add("armed");
+      });
+      if (instant) office.classList.remove("no-anim");
+    });
+  });
+}
+
+/* ── 방 이동 · 도구 버튼 ───────────────── */
+function moveTo(rid, note) {
+  if (!state.me) { openWhoSheet(); return; }
+  const room = roomById(rid);
+  if (!room) return;
+  if (roomOf(state.me) === room.id) { if (note) toast(room.name + "에 있어요"); return; }
+  setPresence({ room: room.id }, note || (josaRo(room.name) + " 이동"));
+}
+
+$("#rooms").addEventListener("click", (e) => {
+  const r = e.target.closest(".room");
+  if (r) moveTo(r.dataset.room);
+});
+$("#rooms").addEventListener("keydown", (e) => {
+  if (e.key !== "Enter" && e.key !== " ") return;
+  const r = e.target.closest(".room");
+  if (!r) return;
+  e.preventDefault();
+  moveTo(r.dataset.room);
+});
+
+let meetingNoticeAt = 0;
+$("#meet-call").addEventListener("click", () => {
+  if (!state.me) { openWhoSheet(); return; }
+  setPresence({ room: "meeting", status: "회의 소집!" }, "📣 회의·작업실로 총총…");
+  /* 같은 취지를 1분 안에 두 번 올리지 않는다 */
+  if (Date.now() - meetingNoticeAt > 60 * 1000) {
+    meetingNoticeAt = Date.now();
+    db.ref("messages").push({ by: state.me, text: "📣 회의·작업실로 모여요!", at: Date.now() });
+  }
+});
+$("#coffee").addEventListener("click", () => {
+  if (!state.me) { openWhoSheet(); return; }
+  setPresence({ room: "cafe", status: "커피 한잔 ☕" }, "☕ 셀프카페로 총총…");
+});
+$("#to-desk").addEventListener("click", () => {
+  if (!state.me) { openWhoSheet(); return; }
+  moveTo("desk");
+});
+$("#shelf-btn").addEventListener("click", () => setTab("todo"));
+
+/* 접기 / 펼치기 */
+function setOfficeOpen(open) {
+  $("#office-body").hidden = !open;
+  $("#office-fold").setAttribute("aria-expanded", open ? "true" : "false");
+  $("#office-fold").textContent = open ? "접기 ▴" : "펼치기 ▾";
+  if (open) requestAnimationFrame(() => placeChars(true));
+}
+$("#office-fold").addEventListener("click", () => setOfficeOpen($("#office-body").hidden));
 
 /* ── 내 자리 ──────────────────────────── */
 function renderSeat() {
   const me = state.me ? memberById(state.me) : null;
   const my = me ? (state.office[me.id] || {}) : {};
-  const myRoom = me ? roomById(my.room) : null;
+  const myRoom = me ? roomById(roomOf(me.id)) : null;
 
   $("#seat-ava").innerHTML = me ? critter(me) : `<span class="seat-ava-empty"></span>`;
   $("#seat-sum-name").textContent = me ? `${me.name} · ${me.role}` : "나 선택";
@@ -281,7 +519,7 @@ function renderSeat() {
     </button>`).join("");
 
   $("#room-seg").innerHTML = ROOMS.map((r) =>
-    `<button type="button" class="${myRoom && myRoom.id === r.id ? "sel" : ""}" data-room-pick="${r.id}">${esc(r.name)}</button>`).join("");
+    `<button type="button" class="${myRoom && myRoom.id === r.id ? "sel" : ""}" data-room-pick="${r.id}">${esc(r.short)}</button>`).join("");
 
   if (me) {
     $("#me-name").textContent = me.name;
@@ -304,7 +542,7 @@ $("#seat-toggle").addEventListener("click", () => setSeatOpen($("#seat-panel").h
 function setPresence(patch, note) {
   if (!state.me) { openWhoSheet(); return; }
   const cur = state.office[state.me] || {};
-  db.ref("office/" + state.me).update(Object.assign({ room: normRoom(cur.room) || "living", status: cur.status || "", at: Date.now() }, patch));
+  db.ref("office/" + state.me).update(Object.assign({ room: roomOf(state.me), status: cur.status || "", at: Date.now() }, patch));
   if (note) toast(note);
 }
 $("#who-row").addEventListener("click", (e) => {
@@ -312,11 +550,7 @@ $("#who-row").addEventListener("click", (e) => {
 });
 $("#room-seg").addEventListener("click", (e) => {
   const b = e.target.closest("[data-room-pick]");
-  if (b) setPresence({ room: b.dataset.roomPick }, josaRo(roomById(b.dataset.roomPick).name) + " 이동");
-});
-$("#room-grid").addEventListener("click", (e) => {
-  const card = e.target.closest(".room-tile");
-  if (card) setPresence({ room: card.dataset.room }, josaRo(roomById(card.dataset.room).name) + " 이동");
+  if (b) moveTo(b.dataset.roomPick);
 });
 $("#status-save").addEventListener("click", () => {
   setPresence({ status: $("#status-input").value.trim().slice(0, 30) }, "저장했어요");
@@ -346,8 +580,8 @@ function pickMe(id) {
   state.me = id;
   localStorage.setItem(LS_ME, id);
   const cur = state.office[id];
-  db.ref("office/" + id).update({ room: normRoom(cur && cur.room) || "living", status: (cur && cur.status) || "", at: Date.now() });
-  renderRooms(); renderSeat(); renderChat();
+  db.ref("office/" + id).update({ room: normRoom(cur && cur.room) || DEFAULT_ROOM, status: (cur && cur.status) || "", at: Date.now() });
+  paintOffice(); renderSeat(); renderChat();
   toast(memberById(id).name + "으로 입장");
 }
 
@@ -442,8 +676,13 @@ $("#chat-list").addEventListener("click", (e) => {
 function renderTodos() {
   const items = Object.keys(state.todos).map((k) => Object.assign({ key: k }, state.todos[k]))
     .sort((a, b) => (a.done === b.done ? (a.at || 0) - (b.at || 0) : (a.done ? 1 : 0) - (b.done ? 1 : 0)));
+  const left = items.filter((t) => !t.done).length;
   $("#todo-empty").hidden = items.length > 0;
-  $("#todo-count").textContent = items.filter((t) => !t.done).length + "개 남음";
+  $("#todo-count").textContent = left + "개 남음";
+  const shelfN = $("#shelf-n");
+  if (shelfN) shelfN.textContent = String(left);
+  const tabN = $("#tab-todo-n");
+  if (tabN) tabN.textContent = left ? String(left) : "";
   $("#todo-list").innerHTML = items.map((t) => {
     const who = memberById(t.by);
     return `<li class="todo ${t.done ? "done" : ""}">
@@ -482,13 +721,19 @@ $("#todo-list").addEventListener("click", (e) => {
   fit();
 })();
 
+function setTab(tab) {
+  state.tab = tab;
+  document.querySelectorAll(".tabbar button").forEach((t) => t.classList.toggle("active", t.dataset.tab === tab));
+  document.querySelectorAll(".view").forEach((v) => (v.hidden = v.id !== "view-" + tab));
+  if (tab === "desk") {
+    const l = $("#chat-list");
+    l.scrollTop = l.scrollHeight;
+    requestAnimationFrame(() => placeChars(true));
+  }
+}
 $("#tabbar").addEventListener("click", (e) => {
   const b = e.target.closest("[data-tab]");
-  if (!b) return;
-  state.tab = b.dataset.tab;
-  document.querySelectorAll(".tabbar button").forEach((t) => t.classList.toggle("active", t.dataset.tab === state.tab));
-  document.querySelectorAll(".view").forEach((v) => (v.hidden = v.id !== "view-" + state.tab));
-  if (state.tab === "desk") { const l = $("#chat-list"); l.scrollTop = l.scrollHeight; }
+  if (b) setTab(b.dataset.tab);
 });
 
 let toastTimer = null;
