@@ -151,8 +151,8 @@ h1,h2,h3,p{margin:0}
 .room.mine .room-tag em{color:var(--accent-deep)}
 .room-right .room-tag{left:auto;right:2.4%}
 /* 아래쪽 두 구역은 자기 벽면 위로 이름표를 조금 내린다 */
-.room-cafe .room-tag{top:12%}
-.room-living .room-tag{top:8%}
+.room-cafe .room-tag{top:15%}
+.room-living .room-tag{top:14%}
 
 /* 캐릭터 — 3D 배경 위에 떠 있는 느낌 */
 .stage{position:absolute;inset:0;z-index:5;pointer-events:none}
