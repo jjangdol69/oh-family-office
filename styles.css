@@ -71,7 +71,7 @@ h1,h2,h3,p{margin:0}
 .muted{font-weight:400;color:var(--ink-2)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
 
-/* ── 2D 비서실 ───────────────────────── */
+/* ── 3D 아이소메트릭 비서실 ───────────── */
 .desk-grid{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px}
 .desk-col{display:flex;flex-direction:column;gap:8px;min-height:0}
 
@@ -85,169 +85,86 @@ h1,h2,h3,p{margin:0}
 .fold-btn{font-size:11px;font-weight:700;color:var(--ink-2);padding:3px 8px;border-radius:7px;background:#f4f3ef}
 .office-body{flex:0 0 auto}
 
-.office{
-  position:relative;border-radius:12px;overflow:hidden;
-  background:#e9ece4;box-shadow:inset 0 0 0 1px #e2e6dc;
+/* 할 일 칩 (책꽂이 자리) */
+.shelf-chip{
+  display:flex;align-items:center;gap:3px;height:21px;padding:0 7px;
+  background:linear-gradient(#fff7e6,#fbe9c9);border:1px solid #eddbb4;
+  border-radius:7px;font-weight:800;color:#8a6f47;
 }
-.office.no-anim .ch{transition:none !important}
-
-/* 위쪽 벽 + 창문(파란 하늘·구름) */
-.wall{
-  height:24px;display:flex;align-items:center;justify-content:space-around;
-  padding:0 7%;
-  background:linear-gradient(#f1f4f7,#e4e9ee);
-  border-bottom:2px solid #d7ddd7;
-}
-.win{
-  position:relative;width:20%;height:14px;border-radius:3px;overflow:hidden;
-  background:linear-gradient(#9cd3ff,#e2f3ff);
-  border:2px solid #fff;box-shadow:0 0 0 1px #ccd6de;
-}
-.win .cl{position:absolute;background:#fff;border-radius:50%;opacity:.95}
-.win .cl.a{width:9px;height:6px;left:3px;top:4px}
-.win .cl.b{width:7px;height:5px;left:9px;top:6px;opacity:.8}
-
-/* 4개 공간 (2×2 평면도) */
-.rooms{display:grid;grid-template-columns:1fr 1fr;gap:2px;background:#dde2d9}
-.room{position:relative;aspect-ratio:1.35;overflow:hidden;cursor:pointer}
-.room::after{
-  content:"";position:absolute;inset:0;z-index:3;pointer-events:none;
-  transition:background .15s,box-shadow .15s;
-}
-.room:hover::after{background:rgba(255,255,255,.16)}
-.room:focus-visible::after{box-shadow:inset 0 0 0 2px #9ec97a}
-.room.mine::after{box-shadow:inset 0 0 0 2.5px var(--accent)}
-.room-desk{background:repeating-linear-gradient(90deg,#f8ead2 0 22px,#f2e0bd 22px 44px)}
-.room-meeting{background:#edf2f6 repeating-linear-gradient(0deg,transparent 0 17px,#e4ebf1 17px 18px)}
-.room-cafe{background:repeating-conic-gradient(#fdece2 0 25%,#f7dece 0 50%) 0 0/44px 44px}
-.room-living{background:linear-gradient(#faf3e7,#f4ecd9)}
-
-.room-tag{
-  position:absolute;left:4px;top:3px;z-index:4;
-  display:flex;align-items:center;gap:4px;max-width:calc(100% - 8px);
-  background:rgba(255,255,255,.86);border-radius:7px;padding:1px 5px;
-  pointer-events:none;
-}
-.room-tag b{font-size:9.5px;font-weight:800;letter-spacing:-.4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.room-tag em{font-style:normal;font-size:9px;font-weight:800;color:#93a08a;white-space:nowrap}
-.room.mine .room-tag{background:rgba(236,248,220,.95)}
-.room.mine .room-tag em{color:var(--accent-deep)}
-
-/* 가구 (전부 장식) */
-.room-furn{position:absolute;inset:0;pointer-events:none;z-index:2}
-.fu{position:absolute;display:block}
-.dk{
-  background:linear-gradient(#fdf7ec,#f0e3cb);border:1.5px solid #e3d3b7;
-  border-radius:5px;box-shadow:0 3px 0 rgba(150,130,100,.16);
-}
-.dk .mon{
-  position:absolute;left:50%;top:16%;width:40%;height:46%;transform:translateX(-50%);
-  background:#3f4d59;border-radius:2px;border:1.5px solid #313d47;
-}
-.dk .mon::after{content:"";position:absolute;inset:18%;background:linear-gradient(#93d9ff,#c8ebff);border-radius:1px;opacity:.92}
-.dk .kb{position:absolute;left:50%;bottom:11%;width:36%;height:13%;transform:translateX(-50%);background:#dfe4e8;border-radius:2px}
-.dk .cup{position:absolute;right:8%;top:20%;width:8%;aspect-ratio:1;border-radius:2px;background:#fff;border:1px solid #d8cfc0}
-.chr{
-  width:11%;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);
-  background:radial-gradient(circle at 40% 35%,#ffffff,#e7dfd1);
-  border:1.5px solid #dbd2c1;
-}
-.plt{
-  width:7%;aspect-ratio:1;border-radius:50% 50% 46% 46%;transform:translate(-50%,-50%);
-  background:radial-gradient(circle at 38% 32%,#a8e07d,#4f9b3e);
-  border:1.5px solid #3e8a33;
-}
-.plt.sm{width:5%}
-.mat{background:#e7efdc;border:1.5px dashed #cfdcc0;border-radius:4px}
-.wb{
-  background:linear-gradient(#ffffff,#f4f7f9);border:2px solid #cfd8de;border-radius:3px;
-  box-shadow:0 2px 0 rgba(120,140,150,.18);
-}
-.wb::after{
-  content:"";position:absolute;inset:22% 12%;
-  background:
-    linear-gradient(#a9c8dd,#a9c8dd) 0 0/64% 2px no-repeat,
-    linear-gradient(#c6d9e6,#c6d9e6) 0 45%/46% 2px no-repeat,
-    linear-gradient(#c6d9e6,#c6d9e6) 0 90%/72% 2px no-repeat;
-}
-.tbl{
-  border-radius:50%;background:linear-gradient(#fffaf2,#f1e5d2);
-  border:2px solid #e5d7c1;box-shadow:0 4px 0 rgba(150,130,100,.14);
-}
-.tbl::after{
-  content:"";position:absolute;left:50%;top:50%;width:18%;aspect-ratio:1;
-  transform:translate(-50%,-50%);border-radius:50%;
-  background:#fff;border:1.5px solid #e0d3bc;
-}
-.tbl.sm{aspect-ratio:1;height:auto}
-.cbn{background:linear-gradient(#eae0cd,#ddcfb6);border:1.5px solid #cdbb9c;border-radius:3px}
-.cm{
-  background:linear-gradient(#66707c,#4d5762);border:1.5px solid #414a54;border-radius:4px;
-}
-.cm::after{content:"";position:absolute;left:50%;bottom:14%;width:34%;height:26%;transform:translateX(-50%);background:#f6f2e9;border-radius:2px}
-.bar{
-  background:linear-gradient(#e2c9a8,#d4b691);border:1.5px solid #c3a47c;border-radius:4px;
-}
-.bar::after{
-  content:"";position:absolute;inset:26% 6%;
-  background:
-    radial-gradient(circle,#fff 40%,transparent 42%) 0 50%/12px 12px repeat-x;
-  opacity:.5;
-}
-.rug{background:#eae5f5;border:2px dashed #d6cdea;border-radius:14px}
-.sofa{
-  background:linear-gradient(#dff1e7,#c7e3d3);border:2px solid #b2d8c4;border-radius:9px;
-  box-shadow:0 3px 0 rgba(110,150,125,.18);
-}
-.sofa::after{
-  content:"";position:absolute;inset:16% 8% 14%;
-  background:linear-gradient(90deg,transparent 32%,#b2d8c4 32% 34%,transparent 34% 65%,#b2d8c4 65% 67%,transparent 67%);
-}
-.cush{background:#f6d9e2;border:1.5px solid #eec1cf;border-radius:5px}
-.tv{background:#4a5560;border:2px solid #3b444d;border-radius:3px;box-shadow:0 2px 0 rgba(60,70,80,.2)}
-.tv::after{content:"";position:absolute;inset:14%;background:linear-gradient(#9fd8f5,#d4eefb);border-radius:1px;opacity:.85}
-
-/* 아래쪽 출입구 · 책꽂이 · 화분 */
-.strip{
-  position:relative;z-index:2;height:30px;display:flex;align-items:flex-end;gap:8px;
-  padding:0 8px 3px;background:linear-gradient(#eff1ea,#e4e8de);
-  border-top:2px solid #d6dbd0;
-}
-.door{
-  font-size:8.5px;font-weight:800;color:#8b9683;background:#f8f9f5;
-  border:1.5px solid #ccd3c6;border-bottom:none;border-radius:4px 4px 0 0;
-  padding:2px 9px 0;height:20px;line-height:18px;
-}
-.shelf{
-  display:flex;align-items:center;gap:4px;height:22px;padding:0 5px;
-  background:linear-gradient(#efe2cb,#e4d4b7);border:1.5px solid #c9b492;
-  border-bottom:none;border-radius:4px 4px 0 0;
-}
-.sh-books{display:flex;align-items:flex-end;gap:1.5px;height:12px}
-.sh-books i{display:block;width:3px;border-radius:1px;background:#e07a7a}
+.shelf-chip:active{transform:translateY(1px)}
+.sh-books{display:flex;align-items:flex-end;gap:1px;height:11px}
+.sh-books i{display:block;width:2.5px;border-radius:1px;background:#e07a7a}
+.sh-books i:nth-child(1){height:9px}
 .sh-books i:nth-child(2){height:11px;background:#7fa9d6}
-.sh-books i:nth-child(3){height:9px;background:#e8bd6a}
-.sh-books i:nth-child(4){height:12px;background:#8fc98a}
-.sh-books i:nth-child(5){height:8px;background:#c39be0}
-.sh-books i:nth-child(1){height:10px}
-.sh-txt{font-size:9px;font-weight:800;color:#8a6f47;letter-spacing:-.3px}
+.sh-books i:nth-child(3){height:8px;background:#e8bd6a}
+.sh-txt{font-size:9.5px;font-weight:800;letter-spacing:-.3px}
 .sh-n{
   min-width:12px;height:12px;padding:0 3px;border-radius:6px;background:#e2705f;color:#fff;
   font-size:8.5px;font-weight:800;line-height:12px;text-align:center;
 }
-.shelf:active{background:linear-gradient(#e6d7bd,#dcc9a6)}
-.plant{
-  margin-left:auto;width:16px;height:16px;border-radius:50% 50% 46% 46%;
-  background:radial-gradient(circle at 38% 32%,#a8e07d,#4f9b3e);border:1.5px solid #3e8a33;
+.sh-n:empty{display:none}
+
+/* 3D 무대 — 이미지 실제 비율(1536×1024)을 고정해 좌표가 화면 폭과 무관하게 맞는다 */
+.office{
+  position:relative;width:100%;aspect-ratio:1536 / 1024;overflow:hidden;
+  border-radius:12px;background:#eae7e1;container-type:inline-size;
+  box-shadow:inset 0 0 0 1px rgba(120,105,90,.10);
+}
+.office.no-anim .ch{transition:none !important}
+.office-bg{
+  position:absolute;inset:0;display:block;width:100%;height:100%;
+  object-fit:cover;object-position:center;
+  user-select:none;-webkit-user-drag:none;pointer-events:none;
 }
 
-/* 캐릭터 (걷기) */
+/* 4개 구역 클릭 영역 */
+.rooms{position:absolute;inset:0;z-index:3}
+.room{position:absolute;border-radius:16px;cursor:pointer;outline:none}
+.room-hi{
+  position:absolute;inset:0;border-radius:16px;opacity:0;
+  background:radial-gradient(ellipse at 50% 58%, rgba(255,255,255,.26), rgba(255,255,255,0) 72%);
+  box-shadow:inset 0 0 0 2px rgba(255,255,255,.8), 0 6px 18px rgba(70,55,40,.10);
+  transition:opacity .18s;
+}
+.room:hover .room-hi,.room:focus-visible .room-hi{opacity:1}
+.room:focus-visible .room-hi{box-shadow:inset 0 0 0 2px #9ec97a}
+.room.mine .room-hi{
+  opacity:1;
+  box-shadow:inset 0 0 0 2px rgba(127,184,78,.55), inset 0 0 46px rgba(127,184,78,.16);
+}
+
+/* 유리 질감 방 이름표 + 접속 인원 */
+.room-tag{
+  position:absolute;left:2.4%;top:2.2%;display:flex;align-items:center;gap:.4em;
+  padding:.3em .6em;border-radius:999px;pointer-events:none;max-width:94%;
+  background:rgba(255,255,255,.60);
+  -webkit-backdrop-filter:blur(10px) saturate(1.25);backdrop-filter:blur(10px) saturate(1.25);
+  border:1px solid rgba(255,255,255,.9);
+  box-shadow:0 3px 10px rgba(70,55,40,.13), inset 0 1px 0 rgba(255,255,255,.95);
+}
+.room-tag b{
+  font-size:11px;font-size:2.35cqw;font-weight:800;letter-spacing:-.03em;
+  color:#3d382f;white-space:nowrap;
+}
+.room-tag em{font-style:normal;font-size:10px;font-size:1.95cqw;font-weight:800;color:#7c8a72;white-space:nowrap}
+.room.mine .room-tag{background:rgba(241,250,229,.80);border-color:rgba(196,228,163,.95)}
+.room.mine .room-tag em{color:var(--accent-deep)}
+.room-right .room-tag{left:auto;right:2.4%}
+
+/* 캐릭터 — 3D 배경 위에 떠 있는 느낌 */
 .stage{position:absolute;inset:0;z-index:5;pointer-events:none}
 .ch{
-  position:absolute;left:-999px;top:-999px;width:var(--cw,30px);
+  position:absolute;left:0;top:0;width:var(--cw,30px);
   display:flex;justify-content:center;transform:translate(-50%,-50%);
 }
-.ch.armed{transition:left .75s cubic-bezier(.4,0,.2,1), top .75s cubic-bezier(.4,0,.2,1)}
+.ch.armed{transition:left .8s cubic-bezier(.42,0,.24,1), top .8s cubic-bezier(.42,0,.24,1)}
+.ch-shadow{
+  position:absolute;left:50%;top:calc(var(--cw,30px) * .37);
+  width:calc(var(--cw,30px) * .82);height:calc(var(--cw,30px) * .26);
+  transform:translateX(-50%);border-radius:50%;
+  background:radial-gradient(ellipse at center, rgba(58,44,28,.34), rgba(58,44,28,.12) 55%, rgba(58,44,28,0) 72%);
+  filter:blur(.4px);
+}
 .ch-bob{display:flex;flex-direction:column;align-items:center;position:relative;will-change:transform}
 .ch.walking .ch-bob{animation:walk .3s ease-in-out infinite}
 @keyframes walk{
@@ -255,25 +172,25 @@ h1,h2,h3,p{margin:0}
   50%{transform:translateY(-4px)}
 }
 .ch-face{position:relative;display:block;width:var(--cw,30px);height:var(--cw,30px);z-index:1}
-.ch-face svg{width:100%;height:100%;display:block;filter:drop-shadow(0 1.5px 1.5px rgba(60,50,40,.22))}
+.ch-face svg{width:100%;height:100%;display:block;filter:drop-shadow(0 2px 2px rgba(60,45,30,.26))}
 .ch-live{
   position:absolute;right:-1px;top:-1px;width:32%;height:32%;min-width:6px;min-height:6px;
   border-radius:50%;background:#cfcec9;border:1.5px solid #fff;
 }
 .ch-live.on{background:#4fc45f;box-shadow:0 0 0 2px rgba(79,196,95,.25)}
 .ch-name{
-  margin-top:1px;font-size:max(9px, calc(var(--cw,30px) * .3));line-height:1;font-weight:800;
-  color:#4a443c;background:rgba(255,255,255,.88);border-radius:6px;padding:1px 4px;
-  white-space:nowrap;
+  margin-top:2px;font-size:max(8px, calc(var(--cw,30px) * .3));line-height:1;font-weight:800;
+  color:#4a443c;background:rgba(255,255,255,.9);border-radius:6px;padding:1px 4px;
+  white-space:nowrap;box-shadow:0 1px 3px rgba(60,45,30,.12);
 }
 .ch.me .ch-name{background:var(--accent);color:#fff}
 .ch-bubble{
-  position:absolute;bottom:calc(100% - 4px);left:50%;transform:translateX(-50%);
-  max-width:calc(var(--cw,30px) * 3);
-  background:#fff;border:1px solid #e5e1d7;border-radius:8px;padding:2px 5px;
-  font-size:max(9px, calc(var(--cw,30px) * .28));font-weight:700;color:#4a443c;line-height:1.3;
+  position:absolute;bottom:calc(100% - 3px);left:50%;transform:translateX(-50%);
+  max-width:calc(var(--cw,30px) * 3.4);
+  background:rgba(255,255,255,.96);border:1px solid #e5e1d7;border-radius:8px;padding:2px 5px;
+  font-size:max(8px, calc(var(--cw,30px) * .28));font-weight:700;color:#4a443c;line-height:1.3;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
-  box-shadow:0 1px 3px rgba(80,60,40,.14);z-index:2;
+  box-shadow:0 1px 4px rgba(80,60,40,.16);z-index:2;
 }
 .ch-bubble::after{
   content:"";position:absolute;left:50%;bottom:-3px;width:5px;height:5px;background:#fff;

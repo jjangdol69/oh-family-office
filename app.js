@@ -38,12 +38,20 @@ function roomById(id) { const r = normRoom(id); return r ? ROOMS.find((x) => x.i
 /* 표시용 방: 미설정이면 비서실 */
 function roomOf(id) { return normRoom((state.office[id] || {}).room) || DEFAULT_ROOM; }
 
-/* 방 안 좌석 위치 — 방 크기 대비 비율, MEMBERS 순서대로 */
+/* 구역 클릭 영역 — office-3d.jpg(1536×1024) 안에서의 비율 */
+const REGIONS = {
+  desk:    { x: 3.2,  y: 1.4, w: 45.8, h: 47.6 },
+  meeting: { x: 49.2, y: 0.6, w: 46.6, h: 46.4 },
+  cafe:    { x: 1.8,  y: 46.4, w: 46.8, h: 51.4 },
+  living:  { x: 47.6, y: 44.4, w: 49.2, h: 52.4 }
+};
+
+/* 캐릭터 좌석 — 이미지 전체 대비 % (px÷1536, px÷1024). 가구를 가리지 않는 바닥 위 */
 const SEATS = {
-  desk:    [[0.25, 0.36], [0.75, 0.36], [0.25, 0.75], [0.75, 0.75]],
-  meeting: [[0.25, 0.29], [0.75, 0.29], [0.25, 0.71], [0.75, 0.71]],
-  cafe:    [[0.26, 0.46], [0.74, 0.46], [0.26, 0.64], [0.74, 0.64]],
-  living:  [[0.26, 0.34], [0.50, 0.34], [0.74, 0.34], [0.82, 0.76]]
+  desk:    [[19.9, 40.0], [26.0, 41.5], [35.5, 40.5], [43.3, 36.1]],
+  meeting: [[61.2, 29.3], [64.8, 39.6], [81.7, 39.6], [88.7, 39.1]],
+  cafe:    [[11.7, 84.0], [27.3, 81.1], [39.7, 85.9], [43.5, 78.3]],
+  living:  [[59.9, 77.2], [72.9, 84.8], [80.4, 77.3], [85.9, 85.7]]
 };
 
 const PIN_SALT = "ofs-2026-family:";
@@ -270,67 +278,26 @@ function startRealtime() {
   window.addEventListener("resize", () => { placeChars(true); });
 }
 
-/* ── 2D 비서실 평면도 ─────────────────── */
-/* 가구는 방 크기 대비 % — 방은 어느 화면에서도 같은 가로세로비(1.5)를 쓴다 */
-function furniture(id) {
-  const F = (cls, style, inner) => `<i class="fu ${cls}" style="${style}">${inner || ""}</i>`;
-  const desk = (x, y) => F("dk", `left:${x}%;top:${y}%;width:46%;height:22%`, `<b class="mon"></b><b class="kb"></b><b class="cup"></b>`);
-  const chair = (x, y) => F("chr", `left:${x}%;top:${y}%`);
-
-  if (id === "desk") {
-    return [
-      desk(2, 8), desk(52, 8), desk(2, 46), desk(52, 46),
-      chair(25, 36), chair(75, 36), chair(25, 75), chair(75, 75),
-      F("plt", "left:94%;top:88%"),
-      F("plt sm", "left:5%;top:90%"),
-      F("plt", "left:50%;top:92%")
-    ].join("");
-  }
-  if (id === "meeting") {
-    return [
-      F("wb", "left:31%;top:5%;width:42%;height:11%"),
-      F("tbl", "left:18%;top:37%;width:64%;height:26%"),
-      chair(25, 24), chair(75, 24), chair(25, 70), chair(75, 70),
-      F("cbn", "left:2%;top:74%;width:13%;height:20%"),
-      F("plt", "left:93%;top:88%")
-    ].join("");
-  }
-  if (id === "cafe") {
-    return [
-      F("cm", "left:7%;top:16%;width:17%;height:16%"),
-      F("bar", "left:5%;top:33%;width:90%;height:10%"),
-      F("tbl sm", "left:19%;top:75%;width:15%"),
-      F("tbl sm", "left:66%;top:75%;width:15%"),
-      chair(26, 46), chair(74, 46), chair(26, 64), chair(74, 64),
-      F("plt", "left:94%;top:15%"),
-      F("plt sm", "left:47%;top:86%")
-    ].join("");
-  }
-  /* living */
-  return [
-    F("rug", "left:6%;top:27%;width:88%;height:64%"),
-    F("sofa", "left:8%;top:13%;width:84%;height:21%"),
-    F("tbl sm", "left:38%;top:55%;width:24%"),
-    F("cush", "left:75%;top:68%;width:15%;height:12%"),
-    F("tv", "left:57%;top:3%;width:29%;height:8%"),
-    F("plt", "left:94%;top:88%"),
-    F("plt sm", "left:5%;top:88%")
-  ].join("");
-}
-
+/* ── 3D 아이소메트릭 비서실 ───────────── */
 let officeBuilt = false;
 function buildOffice() {
   if (officeBuilt) return;
   officeBuilt = true;
-  $("#rooms").innerHTML = ROOMS.map((r) => `
-    <div class="room room-${r.id}" data-room="${r.id}" role="button" tabindex="0"
-         aria-label="${esc(r.name)}로 이동">
-      <span class="room-tag"><b>${esc(r.name)}</b><em data-room-n="${r.id}">0</em></span>
-      <span class="room-furn" aria-hidden="true">${furniture(r.id)}</span>
-    </div>`).join("");
+
+  /* 4개 구역: 이미지 위의 클릭 영역 + 유리 이름표 */
+  $("#rooms").innerHTML = ROOMS.map((r) => {
+    const g = REGIONS[r.id] || REGIONS.desk;
+    return `<div class="room room-${r.id} ${r.id === "meeting" || r.id === "living" ? "room-right" : ""}"
+      data-room="${r.id}" role="button" tabindex="0" aria-label="${esc(r.name)}로 이동"
+      style="left:${g.x}%;top:${g.y}%;width:${g.w}%;height:${g.h}%">
+      <span class="room-hi" aria-hidden="true"></span>
+      <span class="room-tag"><b>${esc(r.name)}</b><em data-room-n="${r.id}">0명</em></span>
+    </div>`;
+  }).join("");
 
   $("#stage").innerHTML = MEMBERS.map((m) => `
     <div class="ch" data-ch="${m.id}" style="--ch:${m.color};--chInk:${m.ink}">
+      <span class="ch-shadow" aria-hidden="true"></span>
       <div class="ch-bob">
         <span class="ch-bubble" data-bubble="${m.id}" hidden></span>
         <span class="ch-face">${critter(m)}<i class="ch-live" data-live="${m.id}"></i></span>
@@ -410,10 +377,8 @@ function placeChars(instant) {
   const ob = office.getBoundingClientRect();
   if (ob.width < 60) return;
 
-  const roomEl0 = office.querySelector(".room");
-  if (!roomEl0) return;
-  const roomW = roomEl0.getBoundingClientRect().width;
-  const cw = Math.round(Math.min(34, Math.max(22, roomW * 0.115)));
+  /* 캐릭터 크기는 무대 폭에 비례 — 폰에서도 좌석 좌표가 그대로 맞는다 */
+  const cw = Math.round(Math.min(44, Math.max(18, ob.width * 0.045)));
   office.style.setProperty("--cw", cw + "px");
 
   if (instant) office.classList.add("no-anim");
@@ -422,14 +387,10 @@ function placeChars(instant) {
     const ch = office.querySelector(`[data-ch="${m.id}"]`);
     if (!ch) return;
     const rid = roomOf(m.id);
-    const roomEl = office.querySelector(`.room[data-room="${rid}"]`);
-    if (!roomEl) return;
-    const rb = roomEl.getBoundingClientRect();
-    const idx = MEMBERS.indexOf(m);
     const seats = SEATS[rid] || SEATS[DEFAULT_ROOM];
-    const s = seats[idx] || [0.5, 0.5];
-    const x = (rb.left - ob.left) + rb.width * s[0];
-    const y = (rb.top - ob.top) + rb.height * s[1];
+    const s = seats[MEMBERS.indexOf(m)] || [50, 50];
+    const x = ob.width * s[0] / 100;
+    const y = ob.height * s[1] / 100;
 
     const before = ch.dataset.room;
     const walked = before && before !== rid;
