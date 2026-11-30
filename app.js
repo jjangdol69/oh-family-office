@@ -40,9 +40,9 @@ function roomOf(id) { return normRoom((state.office[id] || {}).room) || DEFAULT_
 
 /* 방 안 좌석 위치 — 방 크기 대비 비율, MEMBERS 순서대로 */
 const SEATS = {
-  desk:    [[0.25, 0.40], [0.75, 0.40], [0.25, 0.72], [0.75, 0.72]],
+  desk:    [[0.25, 0.36], [0.75, 0.36], [0.25, 0.75], [0.75, 0.75]],
   meeting: [[0.25, 0.28], [0.75, 0.28], [0.25, 0.72], [0.75, 0.72]],
-  cafe:    [[0.26, 0.46], [0.74, 0.46], [0.26, 0.70], [0.74, 0.70]],
+  cafe:    [[0.26, 0.46], [0.74, 0.46], [0.26, 0.64], [0.74, 0.64]],
   living:  [[0.26, 0.34], [0.50, 0.34], [0.74, 0.34], [0.82, 0.76]]
 };
 
@@ -279,12 +279,12 @@ function furniture(id) {
 
   if (id === "desk") {
     return [
-      desk(2, 10), desk(52, 10), desk(2, 42), desk(52, 42),
-      chair(25, 40), chair(75, 40), chair(25, 72), chair(75, 72),
+      desk(2, 8), desk(52, 8), desk(2, 46), desk(52, 46),
+      chair(25, 36), chair(75, 36), chair(25, 75), chair(75, 75),
       F("plt", "left:94%;top:88%"),
       F("plt sm", "left:5%;top:90%"),
       F("mat", "left:34%;top:2%;width:32%;height:6%"),
-      F("mat", "left:34%;top:84%;width:32%;height:9%")
+      F("mat", "left:34%;top:88%;width:32%;height:8%")
     ].join("");
   }
   if (id === "meeting") {
@@ -300,9 +300,9 @@ function furniture(id) {
     return [
       F("cm", "left:7%;top:16%;width:17%;height:16%"),
       F("bar", "left:5%;top:33%;width:90%;height:10%"),
-      F("tbl sm", "left:17%;top:72%;width:18%"),
-      F("tbl sm", "left:65%;top:72%;width:18%"),
-      chair(26, 46), chair(74, 46), chair(26, 70), chair(74, 70),
+      F("tbl sm", "left:18%;top:74%;width:17%"),
+      F("tbl sm", "left:65%;top:74%;width:17%"),
+      chair(26, 46), chair(74, 46), chair(26, 64), chair(74, 64),
       F("plt", "left:94%;top:15%"),
       F("plt sm", "left:47%;top:86%")
     ].join("");
