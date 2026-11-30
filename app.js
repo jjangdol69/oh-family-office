@@ -378,7 +378,7 @@ function placeChars(instant) {
   if (ob.width < 60) return;
 
   /* 캐릭터 크기는 무대 폭에 비례 — 폰에서도 좌석 좌표가 그대로 맞는다 */
-  const cw = Math.round(Math.min(44, Math.max(18, ob.width * 0.045)));
+  const cw = Math.round(Math.min(44, Math.max(20, ob.width * 0.05)));
   office.style.setProperty("--cw", cw + "px");
 
   if (instant) office.classList.add("no-anim");
