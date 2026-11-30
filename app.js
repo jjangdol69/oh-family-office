@@ -302,6 +302,7 @@ function furniture(id) {
       F("bar", "left:5%;top:33%;width:90%;height:10%"),
       F("tbl sm", "left:17%;top:72%;width:18%"),
       F("tbl sm", "left:65%;top:72%;width:18%"),
+      chair(26, 46), chair(74, 46), chair(26, 70), chair(74, 70),
       F("plt", "left:94%;top:15%"),
       F("plt sm", "left:47%;top:86%")
     ].join("");
