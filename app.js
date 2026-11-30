@@ -395,6 +395,9 @@ function paintOffice() {
   if (here) here.textContent = liveN ? `${liveN}명 접속 중` : "";
   const chatLive = $("#chat-live");
   if (chatLive) chatLive.textContent = liveN ? `${liveN}명 접속` : "";
+
+  /* 방이 바뀌면 캐릭터가 새 좌석으로 총총 걸어간다 */
+  requestAnimationFrame(() => placeChars(false));
 }
 
 /* 캐릭터를 좌석 좌표로 옮긴다 (방을 바꾸면 CSS transition이 걷는 느낌을 낸다) */
