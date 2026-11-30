@@ -946,8 +946,9 @@ $("#board-list").addEventListener("submit", (e) => {
   const text = input.value.trim();
   if (!text) return;
   const me = memberById(state.me);
-  db.ref(`board/${form.dataset.cmtForm}/comments`).push({ by: state.me, authorName: me.name, text: text.slice(0, 200), at: Date.now() });
+  /* 먼저 비운다 (DB 반영 이벤트가 곧바로 다시 그리면서 입력값을 되살리지 않게) */
   input.value = "";
+  db.ref(`board/${form.dataset.cmtForm}/comments`).push({ by: state.me, authorName: me.name, text: text.slice(0, 200), at: Date.now() });
 });
 
 /* ── 할 일 ───────────────────────────── */
