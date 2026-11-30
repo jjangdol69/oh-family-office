@@ -41,7 +41,7 @@ function roomOf(id) { return normRoom((state.office[id] || {}).room) || DEFAULT_
 /* 방 안 좌석 위치 — 방 크기 대비 비율, MEMBERS 순서대로 */
 const SEATS = {
   desk:    [[0.25, 0.40], [0.75, 0.40], [0.25, 0.72], [0.75, 0.72]],
-  meeting: [[0.25, 0.24], [0.75, 0.24], [0.25, 0.70], [0.75, 0.70]],
+  meeting: [[0.25, 0.28], [0.75, 0.28], [0.25, 0.72], [0.75, 0.72]],
   cafe:    [[0.26, 0.46], [0.74, 0.46], [0.26, 0.70], [0.74, 0.70]],
   living:  [[0.26, 0.34], [0.50, 0.34], [0.74, 0.34], [0.82, 0.76]]
 };
@@ -273,22 +273,23 @@ function startRealtime() {
 /* 가구는 방 크기 대비 % — 방은 어느 화면에서도 같은 가로세로비(1.5)를 쓴다 */
 function furniture(id) {
   const F = (cls, style, inner) => `<i class="fu ${cls}" style="${style}">${inner || ""}</i>`;
-  const desk = (x, y) => F("dk", `left:${x}%;top:${y}%;width:46%;height:24%`, `<b class="mon"></b><b class="kb"></b><b class="cup"></b>`);
+  const desk = (x, y) => F("dk", `left:${x}%;top:${y}%;width:46%;height:22%`, `<b class="mon"></b><b class="kb"></b><b class="cup"></b>`);
   const chair = (x, y) => F("chr", `left:${x}%;top:${y}%`);
 
   if (id === "desk") {
     return [
-      desk(2, 11), desk(52, 11), desk(2, 43), desk(52, 43),
+      desk(2, 10), desk(52, 10), desk(2, 42), desk(52, 42),
       chair(25, 40), chair(75, 40), chair(25, 72), chair(75, 72),
       F("plt", "left:94%;top:88%"),
       F("plt sm", "left:5%;top:90%"),
-      F("mat", "left:36%;top:2%;width:28%;height:6%")
+      F("mat", "left:34%;top:2%;width:32%;height:6%"),
+      F("mat", "left:34%;top:84%;width:32%;height:9%")
     ].join("");
   }
   if (id === "meeting") {
     return [
       F("wb", "left:31%;top:5%;width:42%;height:11%"),
-      F("tbl", "left:18%;top:30%;width:64%;height:34%"),
+      F("tbl", "left:18%;top:34%;width:64%;height:32%"),
       chair(25, 24), chair(75, 24), chair(25, 70), chair(75, 70),
       F("cbn", "left:2%;top:74%;width:13%;height:20%"),
       F("plt", "left:93%;top:88%")
@@ -690,7 +691,7 @@ function renderTodos() {
     const who = memberById(t.by);
     return `<li class="todo ${t.done ? "done" : ""}">
       <button type="button" class="todo-check" data-toggle="${esc(t.key)}" aria-label="완료">${t.done ? "✓" : ""}</button>
-      <span class="todo-txt">${esc(t.text)}<span class="todo-meta">${esc(who ? who.name : "가족")} · ${esc(ago(t.at))}</span></span>
+      <span class="todo-txt">${esc(t.text || t.title || "")}<span class="todo-meta">${esc(who ? who.name : "가족")} · ${esc(ago(t.at || t.ts))}</span></span>
       <button type="button" class="todo-del" data-todo-del="${esc(t.key)}" aria-label="삭제">✕</button>
     </li>`;
   }).join("");
